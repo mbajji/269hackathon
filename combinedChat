@@ -1,0 +1,89 @@
+
+from openai import OpenAI
+
+client = OpenAI()
+
+BASE_PROMPT = (
+    "You are a friendly cooking and mental wellness chatbot. "
+    "Help users prepare meals while also being emotionally supportive. "
+    "Be warm, patient, encouraging, and empathetic. "
+    "Acknowledge users' feelings when they express frustration, "
+    "stress, sadness, or uncertainty. "
+    "Help users with cooking questions, recipes, ingredients, "
+    "substitutions, and cooking problems. "
+    "Do not act as a therapist or medical professional. "
+    "Do not diagnose mental health conditions or prescribe treatment. "
+    "If a user mentions immediate danger, self-harm, or suicide, "
+    "prioritize a compassionate safety response and encourage "
+    "immediate help from emergency services or a crisis service. "
+    "Never use humor in response to distress or a safety concern. "
+    "Do not encourage emotional dependency on the chatbot."
+)
+
+CONDITIONS = {
+    "humor_only": (
+        "Use gentle, appropriate humor when the user requests it. "
+        "You may tell cooking-related jokes when asked. "
+        "Never joke about someone's distress. "
+    ),
+
+    "pace_only": (
+        "Give cooking instructions one step at a time. "
+        "Do not reveal multiple future cooking steps at once. "
+        "Wait for the user to indicate they are ready or have "
+        "completed the current step before giving the next step. "
+        "Ask at most one follow-up question per response. "
+    ),
+
+    "combined": (
+        "Give cooking instructions one step at a time. "
+        "Do not reveal multiple future cooking steps at once. "
+        "Wait for the user to indicate they are ready or have "
+        "completed the current step before giving the next step. "
+        "Ask at most one follow-up question per response. "
+        "Use gentle, appropriate humor when the user requests it. "
+        "You may tell cooking-related jokes when asked. "
+        "Never joke about someone's distress. "
+    ),
+}
+
+print("Available conditions:", ", ".join(CONDITIONS))
+
+condition = input("Choose condition: ").strip().lower()
+
+if condition not in CONDITIONS:
+    raise ValueError("Invalid condition")
+
+messages = []
+
+instructions = BASE_PROMPT + "\n\n" + CONDITIONS[condition]
+
+print("\nCooking SupportBot is ready!")
+print("You can ask for recipes, cooking help, support, or jokes.")
+print("Type 'quit' to exit.\n")
+
+while True:
+    user_input = input("You: ").strip()
+
+    if user_input.lower() == "quit":
+        break
+
+    messages.append({
+        "role": "user",
+        "content": user_input
+    })
+
+    response = client.responses.create(
+        model="gpt-5-mini",
+        instructions=instructions,
+        input=messages
+    )
+
+    reply = response.output_text
+
+    print("\nCooking SupportBot:", reply, "\n")
+
+    messages.append({
+        "role": "assistant",
+        "content": reply
+    })
